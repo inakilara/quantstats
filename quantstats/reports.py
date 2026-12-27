@@ -1190,6 +1190,14 @@ def basic(
     )
 
 
+def _annual_since(df, start, compounded, periods):
+    """Annual return after `start`. NaN if the history doesn't reach that far back."""
+    # the first return is the change since the day before it
+    if df.index[0] - _pd.Timedelta(days=1) > start:
+        return _pd.Series(_np.nan, df.columns)
+    return _get_stats().cagr(df[df.index > start], 0.0, compounded, periods)
+
+
 def metrics(
     returns,
     benchmark=None,
@@ -1638,19 +1646,13 @@ def metrics(
 
     # Multi-year annualized returns
     d = today - relativedelta(years=3)
-    metrics["3Y (ann.) %"] = (
-        _get_stats().cagr(df[df.index > d], 0.0, compounded, win_year) * pct
-    )
+    metrics["3Y (ann.) %"] = _annual_since(df, d, compounded, win_year) * pct
 
     d = today - relativedelta(years=5)
-    metrics["5Y (ann.) %"] = (
-        _get_stats().cagr(df[df.index > d], 0.0, compounded, win_year) * pct
-    )
+    metrics["5Y (ann.) %"] = _annual_since(df, d, compounded, win_year) * pct
 
     d = today - relativedelta(years=10)
-    metrics["10Y (ann.) %"] = (
-        _get_stats().cagr(df[df.index > d], 0.0, compounded, win_year) * pct
-    )
+    metrics["10Y (ann.) %"] = _annual_since(df, d, compounded, win_year) * pct
 
     metrics["All-time (ann.) %"] = (
         _get_stats().cagr(df, 0.0, compounded, win_year) * pct

@@ -22,6 +22,8 @@ Modified version of [QuantStats](https://github.com/ranaroussi/quantstats) 0.0.8
 | `montecarlo_sharpe`, `montecarlo_cagr`, goal probability | shuffled the returns, so every simulation ended at the same value | draws with replacement |
 | report: 3, 5 and 10 years | 35, 59 and 119 months | 36, 60 and 120 months |
 | report: 3 months, 6 months, 1 year | one day too many | exact |
+| report: 3, 5 and 10 years with a shorter history | the return since the start | empty |
+| yearly returns chart | with recent versions of pandas, each bar had the label of the next year | its own year |
 
 **Known and not changed**
 

@@ -125,3 +125,20 @@ def test_windows_of_the_report():
     assert float(m["1Y"]) == pytest.approx((1 + r["2024"]).prod() - 1, abs=0.006)
     assert float(m["3M"]) == pytest.approx((1 + r["2024-10":]).prod() - 1, abs=0.006)
     assert float(m["3Y (ann.)"]) == pytest.approx(annual(r["2022":]), abs=0.006)
+
+
+def test_no_long_return_from_a_short_history(r):
+    m = reports.metrics(r, display=False, mode="basic").iloc[:, 0]
+    assert m["3Y (ann.)"] in ("-", "nan") or pd.isna(m["3Y (ann.)"])
+    assert float(m["All-time (ann.)"]) == pytest.approx(annual(r), abs=0.006)
+
+
+def test_each_bar_of_the_yearly_chart_has_its_own_year():
+    from quantstats import plots
+
+    days = pd.date_range("2023-01-01", "2026-12-19")
+    f = plots.yearly_returns(pd.Series(0.001, days, name="Strategy"), show=False)
+    f.canvas.draw()
+    ax = f.axes[0]
+    assert dict(zip(ax.get_xticks(), [t.get_text() for t in ax.get_xticklabels()], strict=True)) == {0: "2023", 1: "2024", 2: "2025", 3: "2026"}
+    assert [round(b.get_x() + b.get_width() / 2) for b in ax.patches] == [0, 1, 2, 3]

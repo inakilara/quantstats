@@ -255,6 +255,10 @@ def plot_returns_bars(
     # Adjust colors if no benchmark
     if benchmark is None:
         colors = colors[1:]
+    # Years as text: with dates, recent versions of pandas place the bars by date
+    # instead of at 0, 1, 2..., and the labels end up on the wrong bars
+    if isinstance(df.index, _pd.DatetimeIndex):
+        df = df.set_axis(df.index.year.astype(str))
     df.plot(kind="bar", ax=ax, color=colors)
 
     # Set background colors
@@ -262,12 +266,8 @@ def plot_returns_bars(
     ax.set_facecolor("white")
 
     # Format x-axis labels
-    try:
-        ax.set_xticklabels(df.index.year)
-        years = sorted(list(set(df.index.year)))
-    except AttributeError:
-        ax.set_xticklabels(df.index)
-        years = sorted(list(set(df.index)))
+    ax.set_xticks(range(len(df)), df.index)
+    years = list(df.index)
 
     # ax.fmt_xdata = _mdates.DateFormatter('%Y-%m-%d')
     # years = sorted(list(set(df.index.year)))
