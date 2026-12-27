@@ -1313,9 +1313,9 @@ def drawdowns_periods(
 def rolling_beta(
     returns: Returns,
     benchmark: Returns | str,
-    window1: int = 126,
+    window1: int = 183,
     window1_label: str = "6-Months",
-    window2: int = 252,
+    window2: int = 365,
     window2_label: str = "12-Months",
     lw: float = 1.5,
     fontname: str = "Arial",
@@ -1337,11 +1337,11 @@ def rolling_beta(
     benchmark : pandas.Series, pandas.DataFrame, or str
         Benchmark returns data or ticker symbol.
     window1 : int, optional
-        First rolling window size in days (default: 126).
+        First rolling window size in days (default: 183).
     window1_label : str, optional
         Label for first window (default: "6-Months").
     window2 : int, optional
-        Second rolling window size in days (default: 252).
+        Second rolling window size in days (default: 365).
     window2_label : str, optional
         Label for second window (default: "12-Months").
     lw : float, optional
@@ -1405,9 +1405,9 @@ def rolling_beta(
 def rolling_volatility(
     returns: Returns,
     benchmark: Returns | str | None = None,
-    period: int = 126,
+    period: int = 183,
     period_label: str = "6-Months",
-    periods_per_year: int = 252,
+    periods_per_year: int = 365,
     lw: float = 1.5,
     fontname: str = "Arial",
     grayscale: bool = False,
@@ -1427,11 +1427,11 @@ def rolling_volatility(
     benchmark : pandas.Series, pandas.DataFrame, or str, optional
         Benchmark returns data or ticker symbol (default: None).
     period : int, optional
-        Rolling window size in days (default: 126).
+        Rolling window size in days (default: 183).
     period_label : str, optional
         Label for the rolling period (default: "6-Months").
     periods_per_year : int, optional
-        Number of periods per year for annualization (default: 252).
+        Number of periods per year for annualization (default: 365).
     lw : float, optional
         Line width for volatility lines (default: 1.5).
     fontname : str, optional
@@ -1493,9 +1493,9 @@ def rolling_sharpe(
     returns: Returns,
     benchmark: Returns | str | None = None,
     rf: float = 0.0,
-    period: int = 126,
+    period: int = 183,
     period_label: str = "6-Months",
-    periods_per_year: int = 252,
+    periods_per_year: int = 365,
     lw: float = 1.25,
     fontname: str = "Arial",
     grayscale: bool = False,
@@ -1517,11 +1517,11 @@ def rolling_sharpe(
     rf : float, optional
         Risk-free rate for Sharpe calculation (default: 0.0).
     period : int, optional
-        Rolling window size in days (default: 126).
+        Rolling window size in days (default: 183).
     period_label : str, optional
         Label for the rolling period (default: "6-Months").
     periods_per_year : int, optional
-        Number of periods per year for annualization (default: 252).
+        Number of periods per year for annualization (default: 365).
     lw : float, optional
         Line width for Sharpe lines (default: 1.25).
     fontname : str, optional
@@ -1589,9 +1589,9 @@ def rolling_sortino(
     returns: Returns,
     benchmark: Returns | str | None = None,
     rf: float = 0.0,
-    period: int = 126,
+    period: int = 183,
     period_label: str = "6-Months",
-    periods_per_year: int = 252,
+    periods_per_year: int = 365,
     lw: float = 1.25,
     fontname: str = "Arial",
     grayscale: bool = False,
@@ -1613,11 +1613,11 @@ def rolling_sortino(
     rf : float, optional
         Risk-free rate for Sortino calculation (default: 0.0).
     period : int, optional
-        Rolling window size in days (default: 126).
+        Rolling window size in days (default: 183).
     period_label : str, optional
         Label for the rolling period (default: "6-Months").
     periods_per_year : int, optional
-        Number of periods per year for annualization (default: 252).
+        Number of periods per year for annualization (default: 365).
     lw : float, optional
         Line width for Sortino lines (default: 1.25).
     fontname : str, optional

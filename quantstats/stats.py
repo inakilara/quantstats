@@ -29,7 +29,6 @@ The module is designed to work with pandas Series and DataFrames containing
 return data, price data, or performance metrics.
 """
 
-from math import ceil as _ceil
 from math import sqrt as _sqrt
 from warnings import warn
 
@@ -215,7 +214,7 @@ def distribution(
         # safe_resample() translates the frequency alias; "ME"/"QE"/"YE" only
         # exist in pandas 2.2+, so resampling on them directly breaks older
         # supported versions.
-        "Weekly": get_outliers(safe_resample(daily, "W-MON", apply_fnc)),
+        "Weekly": get_outliers(safe_resample(daily, "W-SUN", apply_fnc)),
         "Monthly": get_outliers(safe_resample(daily, "ME", apply_fnc)),
         "Quarterly": get_outliers(safe_resample(daily, "QE", apply_fnc)),
         "Yearly": get_outliers(safe_resample(daily, "YE", apply_fnc)),
@@ -549,7 +548,7 @@ def exposure(
             return 0.0
         ex = len(ret[(~_np.isnan(ret)) & (ret != 0)]) / observed
         # Round up to nearest percent
-        return _ceil(ex * 100) / 100
+        return ex
 
     # Handle DataFrame input by calculating exposure for each column
     if isinstance(returns, _pd.DataFrame):
@@ -760,7 +759,7 @@ def avg_loss(
 
 def volatility(
     returns: Returns,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = True,
     prepare_returns: bool = True,
 ) -> float | _pd.Series:
@@ -773,7 +772,7 @@ def volatility(
 
     Args:
         returns: Return series or DataFrame to analyze
-        periods: Number of periods per year for annualization (default: 252)
+        periods: Number of periods per year for annualization (default: 365)
         annualize: Whether to annualize the volatility (default: True)
         prepare_returns: Whether to prepare returns first (default: True)
 
@@ -802,8 +801,8 @@ def volatility(
 
 def rolling_volatility(
     returns: Returns,
-    rolling_period: int = 126,
-    periods_per_year: int = 252,
+    rolling_period: int = 183,
+    periods_per_year: int = 365,
     prepare_returns: bool = True,
 ) -> _pd.Series:
     """
@@ -814,8 +813,8 @@ def rolling_volatility(
 
     Args:
         returns (pd.Series): Return series to analyze
-        rolling_period (int): Rolling window size (default: 126, ~6 months)
-        periods_per_year (int): Periods per year for annualization (default: 252)
+        rolling_period (int): Rolling window size (default: 183, ~6 months)
+        periods_per_year (int): Periods per year for annualization (default: 365)
         prepare_returns (bool): Whether to prepare returns first (default: True)
 
     Returns:
@@ -839,7 +838,7 @@ def rolling_volatility(
 
 def implied_volatility(
     returns: Returns,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = True,
 ) -> float | _pd.Series:
     """
@@ -850,7 +849,7 @@ def implied_volatility(
 
     Args:
         returns (pd.Series): Return series to analyze
-        periods (int): Number of periods for rolling calculation (default: 252)
+        periods (int): Number of periods for rolling calculation (default: 365)
         annualize (bool): Whether to annualize the volatility (default: True)
 
     Returns:
@@ -938,7 +937,7 @@ def autocorr_penalty(
 def sharpe(
     returns: Returns,
     rf: float = 0.0,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = True,
     smart: bool = False,
 ) -> float | _pd.Series:
@@ -952,7 +951,7 @@ def sharpe(
     Args:
         returns: Return series or DataFrame to analyze
         rf: Risk-free rate (annualized if periods specified, default: 0.0)
-        periods: Periods per year for annualization (default: 252)
+        periods: Periods per year for annualization (default: 365)
         annualize: Whether to annualize the ratio (default: True)
         smart: Whether to apply autocorrelation penalty (default: False)
 
@@ -1000,7 +999,7 @@ def sharpe(
 def smart_sharpe(
     returns: Returns,
     rf: float = 0.0,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = True,
 ) -> float | _pd.Series:
     """
@@ -1013,7 +1012,7 @@ def smart_sharpe(
     Args:
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Whether to annualize the ratio (default: True)
 
     Returns:
@@ -1030,9 +1029,9 @@ def smart_sharpe(
 def rolling_sharpe(
     returns: Returns,
     rf: float = 0.0,
-    rolling_period: int = 126,
+    rolling_period: int = 183,
     annualize: bool = True,
-    periods_per_year: int = 252,
+    periods_per_year: int = 365,
     prepare_returns: bool = True,
 ) -> _pd.Series:
     """
@@ -1045,9 +1044,9 @@ def rolling_sharpe(
     Args:
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        rolling_period (int): Rolling window size (default: 126, ~6 months)
+        rolling_period (int): Rolling window size (default: 183, ~6 months)
         annualize (bool): Whether to annualize the ratio (default: True)
-        periods_per_year (int): Periods per year for annualization (default: 252)
+        periods_per_year (int): Periods per year for annualization (default: 365)
         prepare_returns (bool): Whether to prepare returns first (default: True)
 
     Returns:
@@ -1085,7 +1084,7 @@ def rolling_sharpe(
 def sortino(
     returns: Returns,
     rf: float = 0,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = True,
     smart: bool = False,
 ) -> float | _pd.Series:
@@ -1099,7 +1098,7 @@ def sortino(
     Args:
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Whether to annualize the ratio (default: True)
         smart (bool): Whether to apply autocorrelation penalty (default: False)
 
@@ -1158,7 +1157,7 @@ def sortino(
 def smart_sortino(
     returns: Returns,
     rf: float = 0,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = True,
 ) -> float | _pd.Series:
     """
@@ -1171,7 +1170,7 @@ def smart_sortino(
     Args:
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Whether to annualize the ratio (default: True)
 
     Returns:
@@ -1188,9 +1187,9 @@ def smart_sortino(
 def rolling_sortino(
     returns: Returns,
     rf: float = 0,
-    rolling_period: int = 126,
+    rolling_period: int = 183,
     annualize: bool = True,
-    periods_per_year: int = 252,
+    periods_per_year: int = 365,
     **kwargs,
 ) -> _pd.Series:
     """
@@ -1202,9 +1201,9 @@ def rolling_sortino(
     Args:
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        rolling_period (int): Rolling window size (default: 126, ~6 months)
+        rolling_period (int): Rolling window size (default: 183, ~6 months)
         annualize (bool): Whether to annualize the ratio (default: True)
-        periods_per_year (int): Periods per year for annualization (default: 252)
+        periods_per_year (int): Periods per year for annualization (default: 365)
         **kwargs: Additional keyword arguments (e.g., prepare_returns)
 
     Returns:
@@ -1258,7 +1257,7 @@ def rolling_sortino(
 def adjusted_sortino(
     returns: Returns,
     rf: float = 0,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = True,
     smart: bool = False,
 ) -> float | _pd.Series:
@@ -1272,7 +1271,7 @@ def adjusted_sortino(
     Args:
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Whether to annualize the ratio (default: True)
         smart (bool): Whether to apply autocorrelation penalty (default: False)
 
@@ -1298,7 +1297,7 @@ def probabilistic_ratio(
     series: Returns,
     rf: float = 0.0,
     base: str = "sharpe",
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = False,
     smart: bool = False,
 ) -> float:
@@ -1313,7 +1312,7 @@ def probabilistic_ratio(
         series (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
         base (str): Base metric ('sharpe', 'sortino', 'adjusted_sortino')
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Deprecated and ignored. A probability has no
             annualized form (default: False)
         smart (bool): Whether to apply autocorrelation penalty (default: False)
@@ -1369,7 +1368,7 @@ def probabilistic_ratio(
 def probabilistic_sharpe_ratio(
     series: Returns,
     rf: float = 0.0,
-    periods: int = 252,
+    periods: int = 365,
     annualize: bool = False,
     smart: bool = False,
 ) -> float:
@@ -1383,7 +1382,7 @@ def probabilistic_sharpe_ratio(
     Args:
         series (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Deprecated and ignored. A probability has no
             annualized form (default: False)
         smart (bool): Whether to apply autocorrelation penalty (default: False)
@@ -1402,7 +1401,7 @@ def probabilistic_sharpe_ratio(
 
 
 def probabilistic_sortino_ratio(
-    series, rf=0.0, periods=252, annualize=False, smart=False
+    series, rf=0.0, periods=365, annualize=False, smart=False
 ):
     """
     Calculate the Probabilistic Sortino Ratio.
@@ -1413,7 +1412,7 @@ def probabilistic_sortino_ratio(
     Args:
         series (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Deprecated and ignored. A probability has no
             annualized form (default: False)
         smart (bool): Whether to apply autocorrelation penalty (default: False)
@@ -1432,7 +1431,7 @@ def probabilistic_sortino_ratio(
 
 
 def probabilistic_adjusted_sortino_ratio(
-    series, rf=0.0, periods=252, annualize=False, smart=False
+    series, rf=0.0, periods=365, annualize=False, smart=False
 ):
     """
     Calculate the Probabilistic Adjusted Sortino Ratio.
@@ -1443,7 +1442,7 @@ def probabilistic_adjusted_sortino_ratio(
     Args:
         series (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         annualize (bool): Deprecated and ignored. A probability has no
             annualized form (default: False)
         smart (bool): Whether to apply autocorrelation penalty (default: False)
@@ -1466,7 +1465,7 @@ def probabilistic_adjusted_sortino_ratio(
     )
 
 
-def treynor_ratio(returns, benchmark, periods=252.0, rf=0.0):
+def treynor_ratio(returns, benchmark, periods=365.0, rf=0.0):
     """
     Calculate the Treynor ratio.
 
@@ -1477,7 +1476,7 @@ def treynor_ratio(returns, benchmark, periods=252.0, rf=0.0):
     Args:
         returns (pd.Series): Return series to analyze
         benchmark (pd.Series): Benchmark return series for beta calculation
-        periods (float): Periods per year for annualization (default: 252.0)
+        periods (float): Periods per year for annualization (default: 365.0)
         rf (float): Risk-free rate (annualized, default: 0.0)
 
     Returns:
@@ -1502,14 +1501,15 @@ def treynor_ratio(returns, benchmark, periods=252.0, rf=0.0):
         return 0
 
     # Calculate excess return over risk-free rate divided by beta
-    return (comp(returns) - rf) / beta
+    # `rf` is annual, so the return has to be annual too
+    return (cagr(returns, periods=periods) - rf) / beta
 
 
 def omega(
     returns: Returns,
     rf: float = 0.0,
     required_return: float = 0.0,
-    periods: int = 252,
+    periods: int = 365,
 ) -> float:
     """
     Calculate the Omega ratio of a strategy.
@@ -1522,7 +1522,7 @@ def omega(
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
         required_return (float): Required return threshold (default: 0.0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
 
     Returns:
         float: Omega ratio
@@ -1637,7 +1637,7 @@ def cagr(
     returns: Returns,
     rf: float = 0.0,
     compounded: bool = True,
-    periods: int = 252,
+    periods: int = 365,
 ) -> float | _pd.Series:
     """
     Calculate the Compound Annual Growth Rate (CAGR) of excess returns.
@@ -1649,7 +1649,7 @@ def cagr(
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
         compounded (bool): Whether to compound returns (default: True)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
 
     Returns:
         float or pd.Series: CAGR percentage
@@ -1695,7 +1695,7 @@ def cagr(
     return res
 
 
-def rar(returns, rf=0.0, periods=252, compounded=True):
+def rar(returns, rf=0.0, periods=365, compounded=True):
     """
     Calculate the Risk-Adjusted Return (RAR).
 
@@ -1707,7 +1707,7 @@ def rar(returns, rf=0.0, periods=252, compounded=True):
         returns (pd.Series): Return series to analyze
         rf (float): Risk-free rate (annualized, default: 0.0)
         periods (int): Periods per year, used to de-annualize `rf`
-            (default: 252)
+            (default: 365)
         compounded (bool): Whether to compound returns (default: True).
             Set to False for intraday or other non-compounded return streams.
 
@@ -1728,7 +1728,7 @@ def rar(returns, rf=0.0, periods=252, compounded=True):
     returns = _utils._prepare_returns(returns, rf, periods)
 
     # Calculate CAGR and divide by exposure time
-    return cagr(returns, compounded=compounded) / exposure(returns)
+    return cagr(returns, compounded=compounded, periods=periods) / exposure(returns)
 
 
 def skew(returns, prepare_returns=True):
@@ -1789,7 +1789,7 @@ def calmar(
     returns: Returns,
     prepare_returns: bool = True,
     compounded: bool = True,
-    periods: int = 252,
+    periods: int = 365,
 ) -> float:
     """
     Calculate the Calmar ratio (CAGR / Maximum Drawdown).
@@ -1803,7 +1803,7 @@ def calmar(
         prepare_returns (bool): Whether to prepare returns first (default: True)
         compounded (bool): Whether to compound returns (default: True).
             Set to False for intraday or other non-compounded return streams.
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
 
     Returns:
         float: Calmar ratio
@@ -1849,10 +1849,10 @@ def ulcer_index(returns):
     dd = to_drawdown_series(returns)
 
     # Calculate root mean square of drawdowns
-    return _np.sqrt(_np.divide((dd**2).sum(), returns.shape[0] - 1))
+    return _np.sqrt((dd**2).mean())
 
 
-def ulcer_performance_index(returns, rf=0):
+def ulcer_performance_index(returns, rf=0, periods=365):
     """
     Calculate the Ulcer Performance Index (UPI).
 
@@ -1873,20 +1873,21 @@ def ulcer_performance_index(returns, rf=0):
         >>> print(f"Ulcer Performance Index: {upi_value:.4f}")
     """
     # Calculate excess return divided by Ulcer Index
+    annual = cagr(returns, periods=periods)
     ulcer = ulcer_index(returns)
 
     # Handle both Series (DataFrame input) and scalar (Series input) cases
     if isinstance(ulcer, _pd.Series):
         # DataFrame input - element-wise division with zero protection
-        return (comp(returns) - rf) / ulcer.replace(0, _np.nan)
+        return (annual - rf) / ulcer.replace(0, _np.nan)
     else:
         # Series input - scalar division
         if ulcer == 0:
             return _np.nan
-        return (comp(returns) - rf) / ulcer
+        return (annual - rf) / ulcer
 
 
-def upi(returns, rf=0):
+def upi(returns, rf=0, periods=365):
     """
     Calculate the Ulcer Performance Index (UPI).
 
@@ -1900,7 +1901,7 @@ def upi(returns, rf=0):
     Returns:
         float: Ulcer Performance Index
     """
-    return ulcer_performance_index(returns, rf)
+    return ulcer_performance_index(returns, rf, periods)
 
 
 def serenity_index(returns, rf=0):
@@ -2584,7 +2585,7 @@ def recovery_factor(returns, rf=0.0, prepare_returns=True):
         returns = _utils._prepare_returns(returns)
 
     # Calculate total excess returns
-    total_returns = returns.sum() - rf
+    total_returns = comp(returns) - rf
 
     # Calculate maximum drawdown
     max_dd = max_drawdown(returns)
@@ -2592,12 +2593,12 @@ def recovery_factor(returns, rf=0.0, prepare_returns=True):
     # Handle both Series (DataFrame input) and scalar (Series input) cases
     if isinstance(max_dd, _pd.Series):
         # DataFrame input - element-wise division with zero protection
-        return abs(total_returns) / abs(max_dd).replace(0, _np.nan)
+        return total_returns / abs(max_dd).replace(0, _np.nan)
     else:
         # Series input - scalar division
         if max_dd == 0:
             return _np.nan
-        return abs(total_returns) / abs(max_dd)
+        return total_returns / abs(max_dd)
 
 
 def risk_return_ratio(returns, prepare_returns=True):
@@ -2924,7 +2925,7 @@ def information_ratio(returns, benchmark, prepare_returns=True):
     return 0
 
 
-def greeks(returns, benchmark, periods=252.0, prepare_returns=True):
+def greeks(returns, benchmark, periods=365.0, prepare_returns=True):
     """
     Calculate portfolio Greeks (alpha and beta) relative to benchmark.
 
@@ -2935,7 +2936,7 @@ def greeks(returns, benchmark, periods=252.0, prepare_returns=True):
     Args:
         returns (pd.Series): Return series to analyze
         benchmark (pd.Series): Benchmark return series for comparison
-        periods (float): Periods per year for alpha annualization (default: 252.0)
+        periods (float): Periods per year for alpha annualization (default: 365.0)
         prepare_returns (bool): Whether to prepare returns first (default: True)
 
     Returns:
@@ -2985,7 +2986,7 @@ def greeks(returns, benchmark, periods=252.0, prepare_returns=True):
     ).fillna(0)
 
 
-def rolling_greeks(returns, benchmark, periods=252, prepare_returns=True):
+def rolling_greeks(returns, benchmark, periods=365, prepare_returns=True):
     """
     Calculate rolling Greeks (alpha and beta) over time.
 
@@ -2996,7 +2997,7 @@ def rolling_greeks(returns, benchmark, periods=252, prepare_returns=True):
     Args:
         returns (pd.Series): Return series to analyze
         benchmark (pd.Series): Benchmark return series for comparison
-        periods (int): Rolling window size (default: 252, ~1 year)
+        periods (int): Rolling window size (default: 365, ~1 year)
         prepare_returns (bool): Whether to prepare returns first (default: True)
 
     Returns:
@@ -3336,11 +3337,12 @@ def drawdown_details(drawdown):
         no_dd = drawdown == 0
 
         # Extract drawdown start dates (first date of each drawdown period)
-        starts = ~no_dd & no_dd.shift(1)
+        # Before the first date there is no drawdown, so one can start on it
+        starts = ~no_dd & no_dd.shift(1, fill_value=True)
         starts = list(starts[starts.values].index)
 
         # Extract drawdown end dates (last date of each drawdown period)
-        ends = no_dd & (~no_dd).shift(1)
+        ends = no_dd & (~no_dd).shift(1, fill_value=False)
         ends = ends.shift(-1, fill_value=False)
         ends = list(ends[ends.values].index)
 
@@ -3476,10 +3478,14 @@ def montecarlo(returns, sims=1000, bust=None, goal=None, seed=None):
             # Future: could return dict of MonteCarloResults
             returns = returns.iloc[:, 0]
 
-    return run_montecarlo(returns, sims=sims, bust=bust, goal=goal, seed=seed)
+    # A shuffle always ends at the same value, so the probability of reaching a
+    # goal would be 0 or 1: it needs draws with replacement
+    return run_montecarlo(
+        returns, sims=sims, bust=bust, goal=goal, seed=seed, replace=goal is not None
+    )
 
 
-def montecarlo_sharpe(returns, sims=1000, rf=0, periods=252, seed=None):
+def montecarlo_sharpe(returns, sims=1000, rf=0, periods=365, seed=None):
     """
     Distribution of Sharpe ratios across Monte Carlo simulations.
 
@@ -3491,7 +3497,7 @@ def montecarlo_sharpe(returns, sims=1000, rf=0, periods=252, seed=None):
         returns (pd.Series): Daily returns
         sims (int): Number of simulations (default: 1000)
         rf (float): Risk-free rate (default: 0)
-        periods (int): Periods per year for annualization (default: 252)
+        periods (int): Periods per year for annualization (default: 365)
         seed (int, optional): Random seed for reproducibility
 
     Returns:
@@ -3512,14 +3518,16 @@ def montecarlo_sharpe(returns, sims=1000, rf=0, periods=252, seed=None):
     if isinstance(returns, _pd.DataFrame):
         returns = returns.iloc[:, 0]
 
-    mc = run_montecarlo(returns, sims=sims, seed=seed)
+    # With replacement: shuffling the same returns can't change their mean, their
+    # deviation or the final value, so every simulation would give the same number
+    mc = run_montecarlo(returns, sims=sims, seed=seed, replace=True)
 
     # Calculate Sharpe for each simulation path
     sharpe_values = []
     for col in mc.data.columns:
         # Convert cumulative returns back to simple returns
         cumret = mc.data[col] + 1
-        sim_returns = cumret.pct_change().dropna()
+        sim_returns = cumret / cumret.shift(1, fill_value=1.0) - 1
         if len(sim_returns) > 0 and sim_returns.std() > 0:
             excess = sim_returns.mean() - rf / periods
             sharpe_val = excess / sim_returns.std() * _np.sqrt(periods)
@@ -3562,7 +3570,7 @@ def montecarlo_drawdown(returns, sims=1000, seed=None):
     return mc.maxdd
 
 
-def montecarlo_cagr(returns, sims=1000, seed=None):
+def montecarlo_cagr(returns, sims=1000, seed=None, periods=365):
     """
     Distribution of CAGR across Monte Carlo simulations.
 
@@ -3590,11 +3598,13 @@ def montecarlo_cagr(returns, sims=1000, seed=None):
     if isinstance(returns, _pd.DataFrame):
         returns = returns.iloc[:, 0]
 
-    mc = run_montecarlo(returns, sims=sims, seed=seed)
+    # With replacement: shuffling the same returns can't change their mean, their
+    # deviation or the final value, so every simulation would give the same number
+    mc = run_montecarlo(returns, sims=sims, seed=seed, replace=True)
 
     # Calculate CAGR for each simulation path
     n_periods = len(mc.data)
-    years = n_periods / 252  # Assume daily data
+    years = n_periods / periods
 
     cagr_values = []
     for col in mc.data.columns:

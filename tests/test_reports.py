@@ -89,7 +89,7 @@ class TestHTMLReport:
             with open(output_path) as f:
                 content = f.read()
                 assert "Benchmark:" in content
-                assert "Periods/Year: 252" in content
+                assert "Periods/Year: 365" in content
                 assert "RF:" in content
         finally:
             if os.path.exists(output_path):

@@ -364,7 +364,7 @@ class TestBenchmarkGaps:
 
         assert result["beta"] == pytest.approx(expected_beta)
         assert result["alpha"] == pytest.approx(
-            (paired["r"].mean() - expected_beta * paired["b"].mean()) * 252
+            (paired["r"].mean() - expected_beta * paired["b"].mean()) * 365
         )
 
     def test_nan_gap_and_absent_date_are_different_questions(self):
@@ -721,6 +721,10 @@ class TestMatchDatesForwarding:
             [pd.Series(0.001, index=extra, name="Benchmark"), benchmark]
         )
 
+        # The strategy starts trading five days later
+        daily_returns = daily_returns.copy()
+        daily_returns.iloc[:5] = 0.0
+
         matched = reports.metrics(
             daily_returns, benchmark, display=False, match_dates=True
         )
@@ -790,11 +794,11 @@ class TestRollingRiskFreeDeannualization:
     """
 
     def test_rolling_sharpe_uses_periods_per_year_for_rf(self, daily_returns):
-        expected_input = utils._prepare_returns(daily_returns, 0.05, 252)
+        expected_input = utils._prepare_returns(daily_returns, 0.05, 365)
         expected = (
             expected_input.rolling(126).mean()
             / expected_input.rolling(126).std()
-            * np.sqrt(252)
+            * np.sqrt(365)
         )
 
         result = stats.rolling_sharpe(daily_returns, rf=0.05, rolling_period=126)
@@ -811,10 +815,10 @@ class TestRollingRiskFreeDeannualization:
 
         assert not a.dropna().empty and not b.dropna().empty
         # Same underlying excess returns => same value where windows coincide
-        ref = utils._prepare_returns(daily_returns, 0.05, 252)
+        ref = utils._prepare_returns(daily_returns, 0.05, 365)
         for period, series in ((60, a), (120, b)):
             expected = (
-                ref.rolling(period).mean() / ref.rolling(period).std() * np.sqrt(252)
+                ref.rolling(period).mean() / ref.rolling(period).std() * np.sqrt(365)
             )
             pd.testing.assert_series_equal(
                 series.dropna(), expected.dropna(), check_names=False

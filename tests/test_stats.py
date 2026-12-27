@@ -97,8 +97,8 @@ class TestRiskMetrics:
         """Test annualized volatility."""
         daily_vol = stats.volatility(sample_returns, annualize=False)
         annual_vol = stats.volatility(sample_returns, annualize=True)
-        # Annualized should be approximately sqrt(252) times daily
-        expected_ratio = np.sqrt(252)
+        # Annualized should be approximately sqrt(365) times daily
+        expected_ratio = np.sqrt(365)
         actual_ratio = annual_vol / daily_vol
         np.testing.assert_almost_equal(actual_ratio, expected_ratio, decimal=5)
 

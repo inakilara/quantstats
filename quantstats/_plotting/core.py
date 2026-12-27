@@ -1057,7 +1057,7 @@ def plot_rolling_stats(
 def plot_rolling_beta(
     returns,
     benchmark,
-    window1=126,
+    window1=183,
     window1_label="",
     window2=None,
     window2_label="",
@@ -1081,7 +1081,7 @@ def plot_rolling_beta(
         Returns data to calculate beta for
     benchmark : pd.Series
         Benchmark returns for beta calculation
-    window1 : int, default 126
+    window1 : int, default 183
         Primary rolling window size
     window1_label : str, default ""
         Label for primary window

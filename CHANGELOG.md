@@ -1,3 +1,34 @@
+# Changes in this fork
+
+Modified version of [QuantStats](https://github.com/ranaroussi/quantstats) 0.0.86, for markets that trade every day. Every change has a test in `tests/test_fork.py`.
+
+**Days per year:** 365 is the default everywhere, instead of 252, and half a year is 183 days instead of 126. For stocks, pass `periods=252` or `periods_per_year=252`.
+
+**Corrected calculations**
+
+| Function | Before | Now |
+|---|---|---|
+| `rar` | ignored `periods` and used 252 for the annual return | uses `periods` |
+| `montecarlo_cagr` | always 252 days | has a `periods` argument |
+| `treynor_ratio`, `ulcer_performance_index` | total return less an annual risk-free rate | annual return |
+| `recovery_factor` | absolute value of the summed returns: a losing strategy looked good | compounded total return, with its sign |
+| `exposure` | rounded up to the next 1% | exact |
+| `ulcer_index` | divided by n - 1 | mean of the squared drawdowns |
+| `drawdown_details` | missed a drawdown that starts on the first day and never ends | included |
+| weekly aggregation (`eow`) | joined the last days of December with the first week of the same year | ISO year and week |
+| `distribution` | weeks from Tuesday to Monday | Monday to Sunday |
+| quarter to date | empty in two of every three months | from the first day of the quarter |
+| benchmark with other dates | a missing day took the *next* price, and the first day was lost | the last known price, and the first day is kept |
+| `montecarlo_sharpe`, `montecarlo_cagr`, goal probability | shuffled the returns, so every simulation ended at the same value | draws with replacement |
+| report: 3, 5 and 10 years | 35, 59 and 119 months | 36, 60 and 120 months |
+| report: 3 months, 6 months, 1 year | one day too many | exact |
+
+**Known and not changed**
+
+- `risk_of_ruin` uses the win rate as if it were the edge and the number of days as if it were units of capital, so it is almost always 0. Don't use it.
+- `serenity_index` mixes a total return with an annual risk-free rate, and assumes that drawdowns are normally distributed.
+- Prices always below 1 are taken for returns, and returns that are never negative and exceed 100% are taken for prices. Pass returns.
+
 Changelog
 ===========
 

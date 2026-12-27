@@ -219,11 +219,8 @@ def _qtd(df):
     """
     date = _dt.datetime.now()
     # Check which quarter we're in (Q1: Jan-Mar, Q2: Apr-Jun, Q3: Jul-Sep, Q4: Oct-Dec)
-    for q in [1, 4, 7, 10]:  # First month of each quarter
-        if date.month <= q:
-            return df[df.index >= _dt.datetime(date.year, q, 1).strftime("%Y-%m-01")]
-    # Default to current month if no quarter match
-    return df[df.index >= date.strftime("%Y-%m-01")]
+    first_month = 3 * ((date.month - 1) // 3) + 1
+    return df[df.index >= f"{date.year}-{first_month:02d}-01"]
 
 
 def _ytd(df):
@@ -526,7 +523,8 @@ def aggregate_returns(
     if "eow" in period or period == "W":
         return group_returns(
             returns,
-            [index.year, index.isocalendar().week],
+            # The ISO year: 30 December can be in week 1 of the next year
+            [index.isocalendar().year, index.isocalendar().week],
             compounded=compounded,
         )
 
@@ -815,16 +813,20 @@ def _prepare_benchmark(benchmark=None, period="max", rf=0.0, prepare_returns=Tru
 
     # Align benchmark with strategy period if needed
     if isinstance(period, _pd.DatetimeIndex) and set(period) != set(benchmark.index):
-        # Adjust Benchmark to Strategy frequency
-        benchmark_prices = to_prices(benchmark, base=1)
-        new_index = _pd.date_range(start=period[0], end=period[-1], freq="D")
-        benchmark = (
-            benchmark_prices.reindex(new_index, method="bfill")
-            .reindex(period)
-            .pct_change(fill_method=None)
-            .fillna(0)
+        if benchmark.index.tz is not None:
+            benchmark = benchmark.tz_convert("UTC").tz_localize(None)
+        dates = period if period.tz is None else period.tz_convert("UTC").tz_localize(None)
+        # A date without a benchmark price takes the last known one, never the
+        # next: a move is counted on the first strategy date that could see it
+        benchmark_prices = to_prices(_prepare_returns(benchmark), base=1)
+        known = benchmark_prices.reindex(
+            benchmark_prices.index.union(dates), method="ffill"
         )
-        benchmark = benchmark[benchmark.index.isin(period)]
+        # The first return also needs the price before the period
+        before = known[known.index < dates[0]]
+        last = before.iloc[-1] if len(before) else 1.0
+        aligned = known.reindex(dates).fillna(1.0)
+        benchmark = aligned / aligned.shift(1, fill_value=last) - 1
 
     # Normalize timezone information for consistent comparisons
     # Convert to UTC if timezone-aware, then make naive

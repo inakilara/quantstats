@@ -221,6 +221,7 @@ def run_montecarlo(
     bust: float | None = None,
     goal: float | None = None,
     seed: int | None = None,
+    replace: bool = False,
 ) -> MonteCarloResult:
     """
     Run Monte Carlo simulation by shuffling returns.
@@ -241,6 +242,10 @@ def run_montecarlo(
         Return threshold for "goal" probability (e.g., 1.0 for +100%)
     seed : int, optional
         Random seed for reproducibility
+    replace : bool, default False
+        Draw the returns with replacement (bootstrap) instead of shuffling
+        them. A shuffle only changes the path: every simulation ends at the
+        same value.
 
     Returns
     -------
@@ -270,7 +275,11 @@ def run_montecarlo(
 
     # Generate shuffled paths
     for i in range(1, sims):
-        sim_returns[:, i] = rng.permutation(returns_array)
+        sim_returns[:, i] = (
+            rng.choice(returns_array, n_periods)
+            if replace
+            else rng.permutation(returns_array)
+        )
 
     # Calculate cumulative returns for all paths
     # Using (1 + r).cumprod() - 1 formula

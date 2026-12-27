@@ -94,7 +94,7 @@ def _rf_scalar(rf):
     return float(value) if _pd.notna(value) else 0.0
 
 
-def _get_trading_periods(periods_per_year=252):
+def _get_trading_periods(periods_per_year=365):
     """
     Calculate trading periods for different time windows.
 
@@ -104,8 +104,8 @@ def _get_trading_periods(periods_per_year=252):
 
     Parameters
     ----------
-    periods_per_year : int, default 252
-        Number of trading periods in a year (e.g., 252 for daily data,
+    periods_per_year : int, default 365
+        Number of trading periods in a year (e.g., 365 for daily data,
         12 for monthly data)
 
     Returns
@@ -115,8 +115,8 @@ def _get_trading_periods(periods_per_year=252):
 
     Examples
     --------
-    >>> _get_trading_periods(252)  # Daily data
-    (252, 126)
+    >>> _get_trading_periods(365)  # Daily data
+    (365, 183)
     >>> _get_trading_periods(12)   # Monthly data
     (12, 6)
     """
@@ -127,7 +127,7 @@ def _get_trading_periods(periods_per_year=252):
 
 def _print_parameters_table(
     benchmark_title=None,
-    periods_per_year=252,
+    periods_per_year=365,
     rf=0.0,
     compounded=True,
     match_dates=True,
@@ -211,7 +211,7 @@ def html(
     title="Strategy Tearsheet",
     output=None,
     compounded=True,
-    periods_per_year=252,
+    periods_per_year=365,
     download_filename="quantstats-tearsheet.html",
     figfmt="svg",
     template_path=None,
@@ -243,7 +243,7 @@ def html(
         File path to save the HTML report. If None, downloads in browser
     compounded : bool, default True
         Whether to compound returns for calculations
-    periods_per_year : int, default 252
+    periods_per_year : int, default 365
         Number of trading periods per year for annualization
     download_filename : str, default "quantstats-tearsheet.html"
         Filename for browser download if output is None
@@ -833,7 +833,7 @@ def full(
     figsize=(8, 5),
     display=True,
     compounded=True,
-    periods_per_year=252,
+    periods_per_year=365,
     match_dates=True,
     **kwargs,
 ):
@@ -861,7 +861,7 @@ def full(
         Whether to display results in notebook/console
     compounded : bool, default True
         Whether to compound returns for calculations
-    periods_per_year : int, default 252
+    periods_per_year : int, default 365
         Number of trading periods per year
     match_dates : bool, default True
         Whether to align returns and benchmark start dates
@@ -1058,7 +1058,7 @@ def basic(
     figsize=(8, 5),
     display=True,
     compounded=True,
-    periods_per_year=252,
+    periods_per_year=365,
     match_dates=True,
     **kwargs,
 ):
@@ -1085,7 +1085,7 @@ def basic(
         Whether to display results in notebook/console
     compounded : bool, default True
         Whether to compound returns for calculations
-    periods_per_year : int, default 252
+    periods_per_year : int, default 365
         Number of trading periods per year
     match_dates : bool, default True
         Whether to align returns and benchmark start dates
@@ -1198,7 +1198,7 @@ def metrics(
     mode="basic",
     sep=False,
     compounded=True,
-    periods_per_year=252,
+    periods_per_year=365,
     prepare_returns=True,
     match_dates=True,
     **kwargs,
@@ -1227,7 +1227,7 @@ def metrics(
         Whether to include separator rows in output
     compounded : bool, default True
         Whether to compound returns for calculations
-    periods_per_year : int, default 252
+    periods_per_year : int, default 365
         Number of trading periods per year
     prepare_returns : bool, default True
         Whether to prepare/clean returns data
@@ -1513,7 +1513,7 @@ def metrics(
 
         # Additional ratios
         metrics["Ulcer Performance Index"] = _get_stats().ulcer_performance_index(
-            df, rf
+            df, rf, win_year
         )
         metrics["Risk-Adjusted Return %"] = (
             _get_stats().rar(df, rf, periods=win_year, compounded=compounded) * pct
@@ -1621,37 +1621,35 @@ def metrics(
         metrics["MTD %"] = (
             _get_stats().comp(df[df.index >= _dt(today.year, today.month, 1)]) * pct
         )
-        metrics["3M %"] = _get_stats().comp(df[df.index >= m3]) * pct
-        metrics["6M %"] = _get_stats().comp(df[df.index >= m6]) * pct
+        metrics["3M %"] = _get_stats().comp(df[df.index > m3]) * pct
+        metrics["6M %"] = _get_stats().comp(df[df.index > m6]) * pct
         metrics["YTD %"] = (
             _get_stats().comp(df[df.index >= _dt(today.year, 1, 1)]) * pct
         )
-        metrics["1Y %"] = _get_stats().comp(df[df.index >= y1]) * pct
+        metrics["1Y %"] = _get_stats().comp(df[df.index > y1]) * pct
     else:
         metrics["MTD %"] = (
             _np.sum(df[df.index >= _dt(today.year, today.month, 1)], axis=0) * pct
         )
-        metrics["3M %"] = _np.sum(df[df.index >= m3], axis=0) * pct
-        metrics["6M %"] = _np.sum(df[df.index >= m6], axis=0) * pct
+        metrics["3M %"] = _np.sum(df[df.index > m3], axis=0) * pct
+        metrics["6M %"] = _np.sum(df[df.index > m6], axis=0) * pct
         metrics["YTD %"] = _np.sum(df[df.index >= _dt(today.year, 1, 1)], axis=0) * pct
-        metrics["1Y %"] = _np.sum(df[df.index >= y1], axis=0) * pct
+        metrics["1Y %"] = _np.sum(df[df.index > y1], axis=0) * pct
 
     # Multi-year annualized returns
-    d = today - relativedelta(months=35)
+    d = today - relativedelta(years=3)
     metrics["3Y (ann.) %"] = (
-        _get_stats().cagr(df[df.index >= d], 0.0, compounded, win_year) * pct
+        _get_stats().cagr(df[df.index > d], 0.0, compounded, win_year) * pct
     )
 
-    d = today - relativedelta(months=59)
+    d = today - relativedelta(years=5)
     metrics["5Y (ann.) %"] = (
-        _get_stats().cagr(df[df.index >= d], 0.0, compounded, win_year) * pct
+        _get_stats().cagr(df[df.index > d], 0.0, compounded, win_year) * pct
     )
 
-    # 119 months, not 10 years: the 3Y and 5Y windows above use months=35 and
-    # months=59, so a plain years=10 made this window one month wider.
-    d = today - relativedelta(months=119)
+    d = today - relativedelta(years=10)
     metrics["10Y (ann.) %"] = (
-        _get_stats().cagr(df[df.index >= d], 0.0, compounded, win_year) * pct
+        _get_stats().cagr(df[df.index > d], 0.0, compounded, win_year) * pct
     )
 
     metrics["All-time (ann.) %"] = (
@@ -1943,7 +1941,7 @@ def plots(
     figsize=(8, 5),
     mode="basic",
     compounded=True,
-    periods_per_year=252,
+    periods_per_year=365,
     prepare_returns=True,
     match_dates=True,
     **kwargs,
@@ -1969,7 +1967,7 @@ def plots(
         Plot mode - "basic" for essential plots, "full" for comprehensive suite
     compounded : bool, default True
         Whether to compound returns for calculations
-    periods_per_year : int, default 252
+    periods_per_year : int, default 365
         Number of trading periods per year
     prepare_returns : bool, default True
         Whether to prepare/clean returns data
